@@ -60,6 +60,7 @@ INDEX_TEMPLATE = """
     dtype={dtype},
     checks={checks},
     nullable={nullable},
+    unique={unique},
     coerce={coerce},
     name={name},
     description={description},
@@ -308,6 +309,7 @@ def _format_index(
                 else _format_checks(properties["checks"], qual=qual)
             ),
             nullable=properties["nullable"],
+            unique=properties.get("unique", False),
             coerce=properties["coerce"],
             name=(
                 "None"

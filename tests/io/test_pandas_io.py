@@ -3205,6 +3205,27 @@ def test_named_check_survives_to_script():
     assert 'name="positive"' in script
 
 
+@pytest.mark.parametrize("minimal", [True, False])
+def test_to_script_keeps_index_unique(minimal):
+    """``to_script`` keeps ``unique=True`` on an Index."""
+    schema = DataFrameSchema(
+        {"a": pandera.Column(int)},
+        index=pandera.Index(int, unique=True, name="id"),
+    )
+
+    namespace: dict = {}
+    script = io.to_script(schema, minimal=minimal)
+    exec(script, namespace)  # pylint: disable=exec-used
+    restored = namespace["schema"]
+
+    assert restored.index.unique is True
+    assert restored == schema
+    with pytest.raises(SchemaError, match="duplicate"):
+        restored.validate(
+            pd.DataFrame({"a": [1, 2]}, index=pd.Index([7, 7], name="id"))
+        )
+
+
 @pytest.mark.skipif(
     SKIP_YAML_TESTS,
     reason="pyyaml >= 5.1.0 required",
