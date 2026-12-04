@@ -1620,6 +1620,22 @@ def test_io_json_roundtrip_preserves_drop_invalid_rows():
     assert restored == schema
 
 
+def test_to_script_writes_drop_invalid_rows_once():
+    """Test the script of a schema with drop_invalid_rows can be run."""
+    schema = pandera.DataFrameSchema(
+        {"x": pandera.Column(int)},
+        drop_invalid_rows=True,
+    )
+
+    script = io.to_script(schema)
+
+    assert script.count("drop_invalid_rows=True") == 1
+    namespace: dict = {}
+    exec(script, namespace)  # pylint: disable=exec-used
+    assert namespace["schema"].drop_invalid_rows is True
+    assert namespace["schema"] == schema
+
+
 @pytest.mark.skipif(
     SKIP_YAML_TESTS,
     reason="pyyaml >= 5.1.0 required",
